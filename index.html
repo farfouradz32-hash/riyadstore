@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>RiyadStoreDZ | نظام متكامل - Admin Panel احترافي</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #F0B90B;
+            --primary-dark: #d6a507;
+            --primary-glow: rgba(240, 185, 11, 0.4);
+            --dark: #0a0a0a;
+            --dark-bg: #0a0a0a;
+            --light-bg: #f5f5f5;
+            --dark-glass: rgba(10, 10, 10, 0.85);
+            --light-glass: rgba(255, 255, 255, 0.85);
+            --card-dark: rgba(30, 30, 40, 0.7);
+            --card-light: rgba(255, 255, 255, 0.9);
+            --border-glass: rgba(255, 255, 255, 0.12);
+            --border-light: rgba(0, 0, 0, 0.1);
+            --text-dark: #ffffff;
+            --text-light: #1a1a1a;
+            --text-muted-dark: #b3b3b3;
+            --text-muted-light: #666666;
+            --success: #4caf50;
+            --whatsapp: #25d366;
+            --shadow-xl: 0 25px 45px -12px rgba(0, 0, 0, 0.7);
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: var(--dark-bg);
+            color: var(--text-dark);
+            line-height: 1.5;
+            min-height: 100vh;
+            transition: all 0.3s ease;
+        }
+
+        body.light-mode {
+            background: var(--light-bg);
+            color: var(--text-light);
+        }
+
+        body.light-mode .glass-btn,
+        body.light-mode header,
+        body.light-mode .category-tab,
+        body.light-mode .product-card,
+        body.light-mode .footer,
+        body.light-mode .admin-panel {
+            background: var(--light-glass);
+            backdrop-filter: blur(16px);
+            border-color: var(--border-light);
+            color: var(--text-light);
+        }
+
+        .bg-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            overflow: hidden;
+        }
+        .bg-animation::before {
+            content: '';
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at 30% 40%, #F0B90B08, #000000);
+            animation: slowMove 35s linear infinite;
+        }
+        @keyframes slowMove {
+            0% { transform: translate(0, 0) rotate(0deg); }
+            100% { transform: translate(-8%, -8%) rotate(3deg); }
+        }
+
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #1a1a1a; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb { background: var(--primary); border-radius: 10px; }
+
+        header {
+            background: var(--dark-glass);
+            backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--border-glass);
+            padding: 1rem 2rem;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .logo h1 {
+            font-size: 1.6rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #ffffff, var(--primary), #ffd700);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .logo p { font-size: 0.7rem; opacity: 0.8; }
+
+        .header-actions {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .glass-btn {
+            background: rgba(20,20,30,0.7);
+            backdrop-filter: blur(8px);
+            border: 1px solid var(--border-glass);
+            padding: 8px 18px;
+            border-radius: 60px;
+            cursor: pointer;
+            font-weight: 700;
+            color: white;
+            transition: all 0.3s;
+            font-family: 'Cairo', sans-serif;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.85rem;
+        }
+        .glass-btn:hover {
+            background: var(--primary);
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        .search-bar {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            background: rgba(20,20,30,0.7);
+            backdrop-filter: blur(8px);
+            border-radius: 60px;
+            padding: 5px 15px;
+            border: 1px solid var(--border-glass);
+        }
+        .search-bar input {
+            background: transparent;
+            border: none;
+            padding: 8px;
+            color: white;
+            font-family: 'Cairo', sans-serif;
+            outline: none;
+            min-width: 180px;
+        }
+        body.light-mode .search-bar input { color: var(--text-light); }
+        .search-bar button {
+            background: none;
+            border: none;
+            color: var(--primary);
+            cursor: pointer;
+        }
+
+        .categories-wrapper {
+            max-width: 1400px;
+            margin: 1rem auto 0;
+            padding: 0 2rem;
+            overflow-x: auto;
+        }
+        .categories-scroll {
+            display: flex;
+            gap: 12px;
+            padding: 10px 0;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .category-tab {
+            background: rgba(20,20,30,0.7);
+            backdrop-filter: blur(8px);
+            border: 1px solid var(--border-glass);
+            padding: 8px 24px;
+            border-radius: 60px;
+            cursor: pointer;
+            font-weight: 700;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+        .category-tab.active, .category-tab:hover {
+            background: var(--primary);
+            color: #1a1a1a;
+            transform: translateY(-2px);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .product-card {
+            background: var(--card-dark);
+            backdrop-filter: blur(12px);
+            border-radius: 32px;
+            overflow: hidden;
+            transition: all 0.4s;
+            border: 1px solid var(--border-glass);
+            box-shadow: var(--shadow-xl);
+            cursor: pointer;
+        }
+        .product-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--primary);
+        }
+        .img-wrapper { height: 200px; overflow: hidden; position: relative; }
+        .product-card img { width: 100%; height: 100%; object-fit: cover; transition: 0.5s; }
+        .badge {
+            position: absolute; top: 15px; left: 15px;
+            background: rgba(0,0,0,0.75);
+            padding: 6px 14px; border-radius: 50px; font-size: 0.7rem;
+            font-weight: 800; color: var(--primary);
+        }
+        .promo-badge {
+            position: absolute; top: 15px; right: 15px;
+            background: #e50914;
+            padding: 6px 14px;
+            border-radius: 50px;
+            font-size: 0.7rem;
+            font-weight: 800;
+            animation: pulse 1s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        .product-content { padding: 1.5rem; }
+        .product-content h3 { font-size: 1.3rem; font-weight: 800; margin-bottom: 0.5rem; }
+        .product-desc { font-size: 0.8rem; margin-bottom: 1rem; opacity: 0.8; }
+        .price {
+            font-size: 1.2rem; font-weight: 800; margin: 0.5rem 0;
+            display: inline-block; background: rgba(0,0,0,0.3);
+            padding: 5px 12px; border-radius: 50px;
+        }
+        .old-price {
+            text-decoration: line-through;
+            font-size: 0.9rem;
+            color: #888;
+            margin-right: 8px;
+        }
+
+        .footer {
+            background: rgba(6,6,6,0.8);
+            text-align: center;
+            padding: 1.5rem;
+            margin-top: 2rem;
+            font-size: 0.8rem;
+        }
+        .whatsapp-float {
+            position: fixed;
+            bottom: 25px;
+            left: 25px;
+            background: #25d366;
+            border-radius: 50px;
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            z-index: 99;
+            text-decoration: none;
+            color: white;
+        }
+        .toast-message {
+            position: fixed;
+            bottom: 25px;
+            right: 25px;
+            background: #1f1f2f;
+            border-right: 5px solid var(--primary);
+            padding: 12px 24px;
+            border-radius: 60px;
+            z-index: 1200;
+        }
+
+        /* Admin Panel Styles */
+        .admin-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.95);
+            backdrop-filter: blur(20px);
+            z-index: 2000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .admin-panel {
+            background: #0f0f1a;
+            width: 95%;
+            max-width: 1300px;
+            max-height: 90vh;
+            border-radius: 40px;
+            overflow-y: auto;
+            border: 2px solid var(--primary);
+            box-shadow: 0 0 50px rgba(240,185,11,0.3);
+        }
+        .admin-header {
+            background: linear-gradient(135deg, #1a1a2a, #0a0a12);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid var(--primary);
+            position: sticky;
+            top: 0;
+        }
+        .admin-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        .stat-card {
+            background: #1e1e2a;
+            border-radius: 24px;
+            padding: 1rem;
+            text-align: center;
+        }
+        .stat-card h2 { font-size: 2rem; color: var(--primary); }
+        .admin-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+        .admin-tab {
+            background: #2a2a35;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 40px;
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .admin-tab.active { background: var(--primary); color: #1a1a1a; }
+        .admin-table {
+            width: 100%;
+            overflow-x: auto;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #1a1a2a;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+        th, td {
+            padding: 12px;
+            text-align: center;
+            border-bottom: 1px solid #333;
+        }
+        th { background: var(--primary); color: #1a1a1a; }
+        .status-pending { color: #ff9800; }
+        .status-paid { color: #2196f3; }
+        .status-delivered { color: #4caf50; }
+        .admin-input {
+            background: #2a2a35;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 40px;
+            color: white;
+            margin: 3px;
+        }
+        .admin-btn-sm {
+            background: var(--primary);
+            border: none;
+            padding: 6px 15px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: bold;
+            margin: 2px;
+        }
+        .admin-btn-danger {
+            background: #e50914;
+            color: white;
+        }
+        .add-product-form {
+            background: #161622;
+            padding: 1.5rem;
+            border-radius: 28px;
+            margin-top: 2rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        @media (max-width: 800px) {
+            header { flex-direction: column; }
+            .admin-stats { grid-template-columns: 1fr 1fr; }
+        }
+    </style>
+</head>
+<body>
+<div class="bg-animation"></div>
+
+<header>
+    <div class="logo">
+        <h1>🏆 RiyadStoreDZ | Digital Store</h1>
+        <p id="headerSubtitle">USDT (TRC20) • دفع بالدينار • عروض حصرية</p>
+    </div>
+    <div class="header-actions">
+        <div class="search-bar">
+            <input type="text" id="searchInput" placeholder="🔍 بحث عن منتج...">
+            <button id="searchBtn"><i class="fas fa-search"></i></button>
+        </div>
+        <button class="glass-btn" id="themeToggle"><i class="fas fa-moon"></i> <span id="themeText">داكن</span></button>
+        <button class="glass-btn" id="langToggle"><i class="fas fa-language"></i> <span id="langText">English</span></button>
+        <a href="https://www.instagram.com/riyadbe24/" target="_blank" class="glass-btn" style="background:linear-gradient(135deg,#833AB4,#E4405F);"><i class="fab fa-instagram"></i> Instagram</a>
+        <button class="glass-btn" id="openAdminBtn"><i class="fas fa-chart-line"></i> Admin</button>
+    </div>
+</header>
+
+<div class="categories-wrapper">
+    <div class="categories-scroll" id="categoriesList"></div>
+</div>
+
+<div id="app"></div>
+
+<footer class="footer">
+    <p>© 2026 RiyadStoreDZ - جميع الحسابات مشفرة وآمنة | ضمان 24 ساعة</p>
+    <p>🟢 الدعم: <strong>+213 67 404 8575</strong> (WhatsApp)</p>
+</footer>
+
+<a href="https://wa.me/213674048575" target="_blank" class="whatsapp-float">
+    <i class="fab fa-whatsapp fa-2x"></i> <span>الدعم الفني</span>
+</a>
+
+<script>
+    // ======================== البيانات ========================
+    const USDT_WALLET_ADDRESS = "TKVCNUPxhVGbHmdpWx5J3PXhKo6taQ3cpU";
+    const WHATSAPP_NUMBER = "213674048575";
+    
+    let products = [
+        { id: "p1", name: "Windows 11 Pro", category: "software keys", description: "مفتاح رسمي دائم - تفعيل مدى الحياة", priceDZD: 1200, priceUSDT: 7, img: "https://images.unsplash.com/photo-1581092335871-4c3c5f3b5b5f?w=600", badge: "🔥 الأكثر طلباً", isPromo: false, salesCount: 45 },
+        { id: "p2", name: "Office 2021 Pro Plus", category: "software keys", description: "مفتاح رسمي لجميع تطبيقات أوفيس", priceDZD: 1500, priceUSDT: 9, img: "https://images.unsplash.com/photo-1581092335871-4c3c5f3b5b5f?w=600", badge: "⭐ مميز", isPromo: false, salesCount: 32 },
+        { id: "p3", name: "Netflix Premium", category: "subscriptions", description: "حساب Netflix 4K - 4 شاشات", priceDZD: 2500, priceUSDT: 15, img: "https://images.unsplash.com/photo-1574375927938-d5a98e8ffe85?w=600", badge: "🎬 VIP", isPromo: false, salesCount: 28 },
+        { id: "p4", name: "Spotify Premium", category: "subscriptions", description: "حساب Spotify - سنة كاملة", priceDZD: 1800, priceUSDT: 11, img: "https://images.unsplash.com/photo-1574375927938-d5a98e8ffe85?w=600", badge: "🎵 موسيقى", isPromo: true, promoDiscount: 15, salesCount: 22 },
+        { id: "p5", name: "Steam Gift Card $50", category: "game cards", description: "بطاقة ستيم بقيمة 50 دولار", priceDZD: 8000, priceUSDT: 48, img: "https://images.unsplash.com/photo-1611162617474-5b21e879e113?w=600", badge: "🎮 ألعاب", isPromo: false, salesCount: 18 },
+        { id: "p6", name: "Amazon Gift Card", category: "gift cards", description: "بطاقة أمازون بقيمة 50 دولار", priceDZD: 8000, priceUSDT: 48, img: "https://images.unsplash.com/photo-1522869635100-9f4c5e86aa37?w=600", badge: "🎁 هدية", isPromo: false, salesCount: 25 },
+        { id: "p7", name: "Windows Activator", category: "tweak pc", description: "تفعيل ويندوز مدى الحياة", priceDZD: 500, priceUSDT: 3, img: "https://images.unsplash.com/photo-1581092335871-4c3c5f3b5b5f?w=600", badge: "⚡ توييك", isPromo: false, salesCount: 56 },
+        { id: "p8", name: "IPTV 1 Year", category: "iptv", description: "12,000+ قناة • جميع الدوريات", priceDZD: 3500, priceUSDT: 25, img: "https://images.unsplash.com/photo-1611162617474-5b21e879e113?w=600", badge: "📺 الأفضل", isPromo: false, salesCount: 42 }
+    ];
+
+    let orders = [
+        { id: "ORD-001", productName: "Windows 11 Pro", amount: 7, currency: "USDT", status: "delivered", date: "2026-04-20" },
+        { id: "ORD-002", productName: "Netflix Premium", amount: 15, currency: "USDT", status: "paid", date: "2026-04-22" },
+        { id: "ORD-003", productName: "IPTV 1 Year", amount: 3500, currency: "DZD", status: "pending", date: "2026-04-25" },
+        { id: "ORD-004", productName: "Steam Gift Card", amount: 48, currency: "USDT", status: "delivered", date: "2026-04-26" }
+    ];
+
+    let reviews = [
+        { id: "r1", name: "أحمد محمد", stars: 5, comment: "خدمة ممتازة وسرعة في التوصيل! ⭐⭐⭐⭐⭐", date: "2026-04-20" },
+        { id: "r2", name: "سارة خالد", stars: 5, comment: "تعامل راقي وأنصح بالتعامل معهم", date: "2026-04-22" },
+        { id: "r3", name: "محمد علي", stars: 4, comment: "تجربة جيدة جداً، الدعم الفني سريع", date: "2026-04-25" }
+    ];
+
+    let currentLang = 'ar';
+    let currentTheme = 'dark';
+    let currentCategory = 'all';
+    let searchQuery = '';
+
+    const translations = {
+        ar: { subtitle: "USDT (TRC20) • دفع بالدينار • عروض حصرية", all: "الكل", softwareKeys: "🔑 مفاتيح برامج", subscriptions: "📦 اشتراكات", gameCards: "🎮 كروت ألعاب", giftCards: "🎁 كروت هدايا", tweakPc: "⚡ توييك PC", iptv: "📡 IPTV", dzd: "د.ج", payUsdt: "دفع بـ USDT", payDzd: "دفع بالدينار" },
+        en: { subtitle: "USDT (TRC20) • DZD Payment • Exclusive Offers", all: "All", softwareKeys: "🔑 Software Keys", subscriptions: "📦 Subscriptions", gameCards: "🎮 Game Cards", giftCards: "🎁 Gift Cards", tweakPc: "⚡ Tweak PC", iptv: "📡 IPTV", dzd: "DZD", payUsdt: "Pay with USDT", payDzd: "Pay with DZD" }
+    };
+    function t(key) { return translations[currentLang][key] || translations.ar[key] || key; }
+
+    function generateOrderId() { return "ORD-" + Date.now().toString().slice(-8) + "-" + Math.floor(Math.random() * 999); }
+    function createOrder(product, paymentMethod, amount, currency) {
+        let order = { id: generateOrderId(), productName: product.name, amount: amount, currency: currency, paymentMethod: paymentMethod, status: "pending", date: new Date().toISOString().split('T')[0] };
+        orders.unshift(order);
+        product.salesCount = (product.salesCount || 0) + 1;
+        saveData();
+        return order;
+    }
+
+    function saveData() {
+        localStorage.setItem("riyadstore_products", JSON.stringify(products));
+        localStorage.setItem("riyadstore_orders", JSON.stringify(orders));
+        localStorage.setItem("riyadstore_reviews", JSON.stringify(reviews));
+    }
+    function loadData() {
+        let p = localStorage.getItem("riyadstore_products"); if(p) products = JSON.parse(p);
+        let o = localStorage.getItem("riyadstore_orders"); if(o) orders = JSON.parse(o);
+        let r = localStorage.getItem("riyadstore_reviews"); if(r) reviews = JSON.parse(r);
+    }
+
+    function payWithUSDT(product) {
+        let finalUSDT = product.isPromo && product.promoDiscount ? Math.round(product.priceUSDT * (1 - product.promoDiscount/100) * 100) / 100 : product.priceUSDT;
+        let order = createOrder(product, "USDT", finalUSDT, "USDT");
+        let modalHtml = `<div id="usdtModal" style="position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.95); z-index:3000; display:flex; justify-content:center; align-items:center;"><div style="background:#1a1a2a; border-radius:48px; max-width:500px; width:90%; padding:2rem; text-align:center; border:2px solid #F0B90B;"><i class="fab fa-binance" style="font-size:50px; color:#F0B90B;"></i><h2>دفع بـ USDT (TRC20)</h2><div style="background:white; padding:20px; border-radius:32px; margin:20px 0;" id="qrContainer"></div><div style="background:#0a0a12; padding:12px; border-radius:60px; font-size:12px;">${USDT_WALLET_ADDRESS}</div><button onclick="navigator.clipboard.writeText('${USDT_WALLET_ADDRESS}')" style="background:#F0B90B; border:none; padding:10px 20px; border-radius:40px; margin:10px;">📋 نسخ</button><p>المبلغ: <strong>${finalUSDT} USDT</strong><br>رقم الطلب: ${order.id}</p><button onclick="closeUSDTModal('${order.id}', ${finalUSDT}, '${product.name}')" style="background:#25d366; border:none; padding:12px 30px; border-radius:40px; color:white;">✅ تم الدفع</button><button onclick="document.getElementById('usdtModal').remove()" style="background:#333; border:none; padding:12px 30px; border-radius:40px; margin-top:10px;">إغلاق</button></div></div>`;
+        document.body.insertAdjacentHTML('beforeend', modalHtml);
+        new QRCode(document.getElementById('qrContainer'), { text: USDT_WALLET_ADDRESS, width: 180, height: 180 });
+        showToast(`✅ تم إنشاء الطلب #${order.id}`, "#4caf50");
+    }
+
+    window.closeUSDTModal = function(orderId, amount, productName) {
+        document.getElementById('usdtModal')?.remove();
+        window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(`✅ تم دفع ${amount} USDT\nرقم الطلب: ${orderId}\nالمنتج: ${productName}`)}`, '_blank');
+        showToast("📱 تم إرسال التأكيد", "#25d366");
+    };
+
+    function payWithDZD(product) {
+        let finalDZD = product.isPromo && product.promoDiscount ? Math.round(product.priceDZD * (1 - product.promoDiscount/100)) : product.priceDZD;
+        let order = createOrder(product, "DZD", finalDZD, "DZD");
+        window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(`🛒 طلب جديد #${order.id}\nالمنتج: ${product.name}\n💰 السعر: ${finalDZD} دينار جزائري`)}`, '_blank');
+        showToast(`✅ تم إنشاء الطلب #${order.id}`, "#25d366");
+    }
+
+    function renderProducts() {
+        let filtered = products.filter(p => {
+            if(currentCategory !== 'all' && p.category !== currentCategory) return false;
+            if(searchQuery && !p.name.toLowerCase().includes(searchQuery.toLowerCase())) return false;
+            return true;
+        });
+        let html = `<div class="container"><div class="products-grid">`;
+        filtered.forEach(prod => {
+            let finalUSDT = prod.priceUSDT, finalDZD = prod.priceDZD, oldUSDT = null, oldDZD = null;
+            if(prod.isPromo && prod.promoDiscount) {
+                oldUSDT = prod.priceUSDT; oldDZD = prod.priceDZD;
+                finalUSDT = Math.round(prod.priceUSDT * (1 - prod.promoDiscount/100) * 100) / 100;
+                finalDZD = Math.round(prod.priceDZD * (1 - prod.promoDiscount/100));
+            }
+            html += `<div class="product-card" onclick="showProductDetail('${prod.id}')">
+                <div class="img-wrapper"><img src="${prod.img}"><div class="badge">${prod.badge}</div>${prod.isPromo ? `<div class="promo-badge">🔥 ${prod.promoDiscount}% OFF</div>` : ''}</div>
+                <div class="product-content"><h3>${prod.name}</h3><div class="product-desc">${prod.description.substring(0, 50)}...</div>
+                <div><span class="price">🪙 ${finalUSDT} USDT</span> ${oldUSDT ? `<span class="old-price">${oldUSDT} USDT</span>` : ''}</div>
+                <div><span class="price">💰 ${finalDZD.toLocaleString()} ${t('dzd')}</span> ${oldDZD ? `<span class="old-price">${oldDZD.toLocaleString()} ${t('dzd')}</span>` : ''}</div>
+                </div></div>`;
+        });
+        html += `</div></div>`;
+        if(filtered.length === 0) html = `<div class="container"><p style="text-align:center; padding:3rem;">🔍 لا توجد منتجات</p></div>`;
+        document.getElementById('app').innerHTML = html;
+    }
+
+    window.showProductDetail = function(productId) {
+        let product = products.find(p => p.id === productId);
+        let finalUSDT = product.priceUSDT, finalDZD = product.priceDZD, oldUSDT = null, oldDZD = null;
+        if(product.isPromo && product.promoDiscount) {
+            oldUSDT = product.priceUSDT; oldDZD = product.priceDZD;
+            finalUSDT = Math.round(product.priceUSDT * (1 - product.promoDiscount/100) * 100) / 100;
+            finalDZD = Math.round(product.priceDZD * (1 - product.promoDiscount/100));
+        }
+        document.getElementById('app').innerHTML = `<div class="container"><div style="background:rgba(30,30,40,0.7); border-radius:32px; padding:2rem;"><a href="#" onclick="renderProducts(); return false;" style="color:var(--primary);">← العودة</a>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:2rem;"><div><img src="${product.img}" style="width:100%; border-radius:24px;"></div>
+        <div><h1>${product.name}</h1><p>${product.description}</p>
+        <div><span class="price">🪙 ${finalUSDT} USDT</span> ${oldUSDT ? `<span class="old-price">${oldUSDT} USDT</span>` : ''}</div>
+        <div><span class="price">💰 ${finalDZD.toLocaleString()} ${t('dzd')}</span> ${oldDZD ? `<span class="old-price">${oldDZD.toLocaleString()} ${t('dzd')}</span>` : ''}</div>
+        <div style="display:flex; gap:1rem; margin-top:2rem;"><button onclick="payWithUSDT(productsData.find(p=>p.id=='${product.id}'))" style="background:#F0B90B; padding:12px 25px; border-radius:50px; border:none; font-weight:bold;">🪙 ${t('payUsdt')}</button>
+        <button onclick="payWithDZD(productsData.find(p=>p.id=='${product.id}'))" style="background:#25d366; padding:12px 25px; border-radius:50px; border:none; font-weight:bold; color:white;">💰 ${t('payDzd')}</button></div>
+        </div></div></div></div>`;
+        window.scrollTo(0, 0);
+    };
+    window.productsData = products;
+
+    function renderCategories() {
+        let cats = [
+            { id: 'all', icon: '🏠', nameAr: 'الكل', nameEn: 'All' },
+            { id: 'software keys', icon: '🔑', nameAr: 'مفاتيح برامج', nameEn: 'Software Keys' },
+            { id: 'subscriptions', icon: '📦', nameAr: 'اشتراكات', nameEn: 'Subscriptions' },
+            { id: 'game cards', icon: '🎮', nameAr: 'كروت ألعاب', nameEn: 'Game Cards' },
+            { id: 'gift cards', icon: '🎁', nameAr: 'كروت هدايا', nameEn: 'Gift Cards' },
+            { id: 'tweak pc', icon: '⚡', nameAr: 'توييك PC', nameEn: 'Tweak PC' },
+            { id: 'iptv', icon: '📡', nameAr: 'IPTV', nameEn: 'IPTV' }
+        ];
+        let html = '';
+        cats.forEach(cat => { let name = currentLang === 'ar' ? cat.nameAr : cat.nameEn; html += `<div class="category-tab ${currentCategory === cat.id ? 'active' : ''}" onclick="setCategory('${cat.id}')">${cat.icon} ${name}</div>`; });
+        document.getElementById('categoriesList').innerHTML = html;
+    }
+    window.setCategory = function(catId) { currentCategory = catId; renderCategories(); renderProducts(); };
+
+    // ======================== ADMIN PANEL ========================
+    function showAdminPanel() {
+        let totalSales = products.reduce((a,b) => a + (b.salesCount || 0), 0);
+        let totalProfitUSDT = orders.filter(o => o.currency === 'USDT' && o.status !== 'pending').reduce((a,b) => a + b.amount, 0);
+        let totalProfitDZD = orders.filter(o => o.currency === 'DZD' && o.status !== 'pending').reduce((a,b) => a + b.amount, 0);
+        
+        let panelHtml = `<div class="admin-overlay" id="adminOverlay"><div class="admin-panel">
+            <div class="admin-header"><h2><i class="fas fa-crown"></i> لوحة تحكم المدير - RiyadStoreDZ</h2><button onclick="closeAdminPanel()" style="background:none; border:none; font-size:28px; color:white; cursor:pointer;">✖</button></div>
+            <div style="padding:2rem;">
+                <div class="admin-stats">
+                    <div class="stat-card"><h2>${products.length}</h2><p>📦 إجمالي المنتجات</p></div>
+                    <div class="stat-card"><h2>${orders.length}</h2><p>🛒 إجمالي الطلبات</p></div>
+                    <div class="stat-card"><h2>${totalSales}</h2><p>📊 إجمالي المبيعات</p></div>
+                    <div class="stat-card"><h2>${totalProfitUSDT} USDT</h2><p>💰 أرباح USDT</p></div>
+                    <div class="stat-card"><h2>${totalProfitDZD.toLocaleString()} د.ج</h2><p>💰 أرباح DZD</p></div>
+                    <div class="stat-card"><h2>${reviews.length}</h2><p>⭐ التقييمات</p></div>
+                </div>
+                <div class="admin-tabs">
+                    <button class="admin-tab active" onclick="showAdminTab('orders')">📦 الطلبات</button>
+                    <button class="admin-tab" onclick="showAdminTab('products')">🛍️ المنتجات</button>
+                    <button class="admin-tab" onclick="showAdminTab('reviews')">⭐ التقييمات</button>
+                    <button class="admin-tab" onclick="showAdminTab('add')">➕ إضافة منتج</button>
+                </div>
+                <div id="adminTabContent"></div>
+            </div>
+        </div></div>`;
+        document.body.insertAdjacentHTML('beforeend', panelHtml);
+        showAdminTab('orders');
+    }
+
+    window.closeAdminPanel = function() { document.getElementById('adminOverlay')?.remove(); };
+
+    window.showAdminTab = function(tab) {
+        let content = document.getElementById('adminTabContent');
+        if(tab === 'orders') {
+            let ordersHtml = `<div class="admin-table"><table><tr><th>رقم الطلب</th><th>المنتج</th><th>المبلغ</th><th>الحالة</th><th>التاريخ</th><th>تحديث</th></tr>`;
+            orders.forEach(o => {
+                ordersHtml += `<tr><td>${o.id}</td><td>${o.productName}</td><td>${o.amount} ${o.currency}</td><td class="status-${o.status}">${o.status === 'pending' ? '⏳ قيد الانتظار' : o.status === 'paid' ? '💰 مدفوع' : '✅ تم التسليم'}</td><td>${o.date}</td>
+                <td><button class="admin-btn-sm" onclick="updateOrderStatus('${o.id}','paid')">دفع</button>
+                <button class="admin-btn-sm" onclick="updateOrderStatus('${o.id}','delivered')">تسليم</button></td></tr>`;
+            });
+            ordersHtml += `</table></div>`;
+            content.innerHTML = ordersHtml;
+        } else if(tab === 'products') {
+            let productsHtml = `<div class="admin-table"><table><tr><th>المنتج</th><th>السعر DZD</th><th>السعر USDT</th><th>المبيعات</th><th>إجراءات</th></tr>`;
+            products.forEach(p => {
+                productsHtml += `<tr><td>${p.name}</td><td><input class="admin-input" type="number" id="dzd-${p.id}" value="${p.priceDZD}" style="width:90px"></td>
+                <td><input class="admin-input" type="number" id="usdt-${p.id}" value="${p.priceUSDT}" style="width:90px"></td>
+                <td>${p.salesCount || 0}</td>
+                <td><button class="admin-btn-sm" onclick="updateProductPrice('${p.id}')">💾 حفظ</button>
+                <button class="admin-btn-sm admin-btn-danger" onclick="deleteProduct('${p.id}')">🗑️ حذف</button></td></tr>`;
+            });
+            productsHtml += `</table></div>`;
+            content.innerHTML = productsHtml;
+        } else if(tab === 'reviews') {
+            let reviewsHtml = `<div class="admin-table"><table><tr><th>العميل</th><th>التقييم</th><th>التعليق</th><th>حذف</th></tr>`;
+            reviews.forEach(r => {
+                reviewsHtml += `<tr><td>${r.name}</td><td>${'⭐'.repeat(r.stars)}</td><td>${r.comment}</td><td><button class="admin-btn-sm admin-btn-danger" onclick="deleteReview('${r.id}')">حذف</button></td></tr>`;
+            });
+            reviewsHtml += `</table></div>`;
+            content.innerHTML = reviewsHtml;
+        } else if(tab === 'add') {
+            content.innerHTML = `<div class="add-product-form">
+                <input class="admin-input" id="newName" placeholder="اسم المنتج" style="flex:2">
+                <input class="admin-input" id="newCategory" placeholder="القسم (software keys/subscriptions/game cards/gift cards/tweak pc/iptv)">
+                <input class="admin-input" id="newDesc" placeholder="الوصف">
+                <input class="admin-input" type="number" id="newDZD" placeholder="السعر DZD">
+                <input class="admin-input" type="number" id="newUSDT" placeholder="السعر USDT">
+                <input class="admin-input" id="newImg" placeholder="رابط الصورة">
+                <button class="admin-btn-sm" onclick="addNewProduct()">➕ إضافة منتج</button>
+            </div>`;
+        }
+        document.querySelectorAll('.admin-tab').forEach(btn => btn.classList.remove('active'));
+        event.target.classList.add('active');
+    };
+
+    window.updateOrderStatus = function(orderId, status) {
+        let order = orders.find(o => o.id === orderId);
+        if(order) { order.status = status; saveData(); showToast(`✅ تم تحديث الطلب إلى ${status}`, "#4caf50"); showAdminPanel(); }
+    };
+    window.updateProductPrice = function(productId) {
+        let product = products.find(p => p.id === productId);
+        if(product) {
+            product.priceDZD = parseInt(document.getElementById(`dzd-${productId}`).value);
+            product.priceUSDT = parseInt(document.getElementById(`usdt-${productId}`).value);
+            saveData(); renderProducts(); showToast("✅ تم تحديث السعر", "#4caf50"); showAdminPanel();
+        }
+    };
+    window.deleteProduct = function(productId) {
+        if(confirm("هل أنت متأكد من حذف هذا المنتج؟")) {
+            products = products.filter(p => p.id !== productId);
+            saveData(); renderProducts(); showToast("🗑️ تم حذف المنتج", "#e50914"); showAdminPanel();
+        }
+    };
+    window.deleteReview = function(reviewId) {
+        reviews = reviews.filter(r => r.id !== reviewId);
+        saveData(); showToast("🗑️ تم حذف التقييم", "#e50914"); showAdminPanel();
+    };
+    window.addNewProduct = function() {
+        let name = document.getElementById('newName')?.value;
+        let category = document.getElementById('newCategory')?.value;
+        let desc = document.getElementById('newDesc')?.value;
+        let dzd = parseInt(document.getElementById('newDZD')?.value);
+        let usdt = parseInt(document.getElementById('newUSDT')?.value);
+        let img = document.getElementById('newImg')?.value || "https://images.unsplash.com/photo-1574375927938-d5a98e8ffe85?w=600";
+        if(!name || !category || !dzd || !usdt) { showToast("⚠️ الرجاء ملء جميع الحقول", "#e50914"); return; }
+        let newId = "p" + Date.now();
+        products.push({ id: newId, name, category, description: desc, priceDZD: dzd, priceUSDT: usdt, img, badge: "جديد", isPromo: false, salesCount: 0 });
+        saveData(); renderProducts(); showToast("✨ تمت إضافة المنتج", "#4caf50"); showAdminPanel();
+    };
+
+    function showToast(msg, color) { let t = document.createElement('div'); t.className = 'toast-message'; t.innerHTML = msg; t.style.borderRightColor = color; document.body.appendChild(t); setTimeout(() => t.remove(), 3000); }
+    function toggleLanguage() { currentLang = currentLang === 'ar' ? 'en' : 'ar'; document.getElementById('headerSubtitle').innerText = t('subtitle'); document.getElementById('langText').innerText = currentLang === 'ar' ? 'English' : 'العربية'; renderCategories(); renderProducts(); }
+    function toggleTheme() { currentTheme = currentTheme === 'dark' ? 'light' : 'dark'; if(currentTheme === 'light') document.body.classList.add('light-mode'); else document.body.classList.remove('light-mode'); document.getElementById('themeText').innerText = currentTheme === 'dark' ? 'فاتح' : 'داكن'; }
+
+    document.getElementById('langToggle')?.addEventListener('click', toggleLanguage);
+    document.getElementById('themeToggle')?.addEventListener('click', toggleTheme);
+    document.getElementById('openAdminBtn')?.addEventListener('click', showAdminPanel);
+    document.getElementById('searchBtn')?.addEventListener('click', () => { searchQuery = document.getElementById('searchInput').value; renderProducts(); });
+    document.getElementById('searchInput')?.addEventListener('keypress', (e) => { if(e.key === 'Enter') { searchQuery = e.target.value; renderProducts(); } });
+
+    loadData();
+    renderCategories();
+    renderProducts();
+</script>
+</body>
+</html>
